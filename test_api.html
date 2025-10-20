@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pruebas de API - C&C Sábanas</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+        .header {
+            background: white;
+            border-radius: 10px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        .header h1 {
+            color: #8b4513;
+            margin-bottom: 10px;
+        }
+        .header p {
+            color: #666;
+        }
+        .container {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        .test-section {
+            margin-bottom: 25px;
+            border-left: 4px solid #8b4513;
+            padding-left: 20px;
+        }
+        .test-section h3 {
+            color: #8b4513;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+        .test-section h4 {
+            color: #555;
+            margin: 15px 0 10px 0;
+            font-size: 1.1em;
+        }
+        button {
+            background: linear-gradient(135deg, #8b4513, #a0522d);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin: 5px;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 8px rgba(139,69,19,0.3);
+        }
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(139,69,19,0.4);
+        }
+        button:active {
+            transform: translateY(0);
+        }
+        .result {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 6px;
+            padding: 15px;
+            margin-top: 15px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            white-space: pre-wrap;
+            max-height: 500px;
+            overflow-y: auto;
+            line-height: 1.6;
+        }
+        .success {
+            border-left: 5px solid #28a745;
+            background: #d4edda;
+        }
+        .error {
+            border-left: 5px solid #dc3545;
+            background: #f8d7da;
+        }
+        input, select {
+            padding: 10px;
+            margin: 5px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            min-width: 200px;
+        }
+        input:focus, select:focus {
+            outline: none;
+            border-color: #8b4513;
+            box-shadow: 0 0 0 2px rgba(139,69,19,0.1);
+        }
+        .form-group {
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        label {
+            font-weight: 600;
+            color: #333;
+            min-width: 120px;
+        }
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+        .status-ok {
+            background: #28a745;
+        }
+        .status-error {
+            background: #dc3545;
+        }
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        .info-box {
+            background: #e7f3ff;
+            border-left: 4px solid #2196F3;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+        .info-box p {
+            color: #1976D2;
+            margin: 5px 0;
+        }
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🧪 Panel de Pruebas API - C&C Sábanas</h1>
+        <p>Herramienta de diagnóstico y prueba de todas las funcionalidades del backend</p>
+    </div>
+
+    <!-- INFORMACIÓN DEL SISTEMA -->
+    <div class="container">
+        <div class="info-box">
+            <p><strong>🌐 Base URL:</strong> <span id="base-url"></span></p>
+            <p><strong>📅 Última actualización:</strong> <span id="last-update"></span></p>
+        </div>
+        <button onclick="testAllAPIs()">🚀 Probar Todas las APIs</button>
+        <button onclick="clearAllResults()">🗑️ Limpiar Resultados</button>
+    </div>
+
+    <!-- PRUEBAS DE CONEXIÓN -->
+    <div class="container">
+        <div class="test-section">
+            <h3>🔌 Pruebas de Conexión</h3>
+            <button onclick="testConnection()">Verificar Conexión General</button>
+            <button onclick="testPHPConnection()">Verificar PHP</button>
+            <button onclick="testDatabaseConnection()">Verificar Base de Datos</button>
+            <div id="connection-results" class="result"></div>
+        </div>
+    </div>
+
+    <!-- PRUEBAS DE USUARIOS -->
+    <div class="container">
+        <div class="test-section">
+            <h3>👤 Pruebas de Usuarios</h3>
+            
+            <h4>🔑 Login de Usuario</h4>
+            <div class="form-group">
+                <label>Usuario:</label>
+                <input type="text" id="login-username" value="admin_cc" placeholder="Usuario o email">
+            </div>
+            <div class="form-group">
+                <label>Contraseña:</label>
+                <input type="password" id="login-password" value="password123">
+            </div>
+            <button onclick="testLogin()">Iniciar Sesión</button>
+            <button onclick="testLogout()">Cerrar Sesión</button>
+            <button onclick="testCheckSession()">Verificar Sesión</button>
+            
+            <h4>📝 Registro de Usuario</h4>
+            <div class="form-group">
+                <label>Usuario:</label>
+                <input type="text" id="reg-username" value="usuario_test">
+            </div>
+            <div class="form-group">
+                <label>Email:</label>
+                <input type="email" id="reg-email" value="test@ejemplo.com">
+            </div>
+            <div class="form-group">
+                <label>Contraseña:</label>
+                <input type="password" id="reg-password" value="123456">
+            </div>
+            <div class="form-group">
+                <label>Nombre:</label>
+                <input type="text" id="reg-nombre" value="Usuario de Prueba">
+            </div>
+            <button onclick="testRegister()">Registrar Usuario</button>
+            
+            <div id="user-results" class="result"></div>
+        </div>
+    </div>
+
+    <!-- PRUEBAS DE PRODUCTOS -->
+    <div class="container">
+        <div class="test-section">
+            <h3>🛍️ Pruebas de Productos</h3>
+            
+            <button onclick="testGetAllProducts()">📋 Todos los Productos</button>
+            <button onclick="testGetFilters()">🔍 Filtros Disponibles</button>
+            <button onclick="testGetFeaturedProducts()">⭐ Productos Destacados</button>
+            
+            <h4>🔎 Buscar Producto por ID</h4>
+            <div class="form-group">
+                <label>ID Producto:</label>
+                <input type="number" id="product-id" value="1" min="1">
+                <button onclick="testGetProductById()">Buscar</button>
+            </div>
+            
+            <h4>🎯 Filtrar Productos</h4>
+            <div class="form-group">
+                <label>Marca:</label>
+                <select id="filter-marca">
+                    <option value="">Todas</option>
+                    <option value="Benetton">Benetton</option>
+                    <option value="Roberta Allen">Roberta Allen</option>
+                    <option value="Mica">Mica</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Tamaño:</label>
+                <select id="filter-tamano">
+                    <option value="">Todos</option>
+                    <option value="individual">Individual</option>
+                    <option value="matrimonial">Matrimonial</option>
+                    <option value="queen">Queen</option>
+                    <option value="king">King</option>
+                </select>
+            </div>
+            <button onclick="testFilterProducts()">Aplicar Filtros</button>
+            
+            <div id="product-results" class="result"></div>
+        </div>
+    </div>
+
+    <script>
+        // Configuración
+        const API_BASE = 'http://localhost/sabanas-cc/';
+        
+        // Actualizar info
+        document.getElementById('base-url').textContent = API_BASE;
+        document.getElementById('last-update').textContent = new Date().toLocaleString();
+
+        // Función auxiliar para API calls
+        async function apiCall(endpoint, data = null, method = 'GET') {
+            try {
+                const url = API_BASE + endpoint;
+                const options = {
+                    method: method,
+                    headers: {
+                        'Content-Type': 'application/json',
+                    }
+                };
+                
+                if (method === 'POST' && data) {
+                    options.body = JSON.stringify(data);
+                } else if (method === 'GET' && data) {
+                    const params = new URLSearchParams(data);
+                    return fetch(`${url}?${params}`, options);
+                }
+                
+                return await fetch(url, options);
+            } catch (error) {
+                throw new Error(`Error de conexión: ${error.message}`);
+            }
+        }
+
+        // Mostrar resultados
+        function showResult(elementId, data, isError = false) {
+            const element = document.getElementById(elementId);
+            element.className = 'result ' + (isError ? 'error' : 'success');
+            element.textContent = JSON.stringify(data, null, 2);
+            element.scrollTop = 0;
+        }
+
+        // Limpiar resultados
+        function clearAllResults() {
+            const results = document.querySelectorAll('.result');
+            results.forEach(r => {
+                r.textContent = '';
+                r.className = 'result';
+            });
+        }
+
+        // === PRUEBAS DE CONEXIÓN ===
+        async function testConnection() {
+            try {
+                showResult('connection-results', { message: '🔄 Probando conexiones...' });
+                
+                const productResponse = await fetch(API_BASE + 'products.php?action=list');
+                const productData = await productResponse.json();
+                
+                const results = {
+                    status: '✅ Conexión exitosa',
+                    productos_api: {
+                        status: productResponse.status,
+                        funcionando: productResponse.ok,
+                        productos_encontrados: productData.success ? productData.count : 0
+                    },
+                    timestamp: new Date().toLocaleString()
+                };
+                
+                showResult('connection-results', results, !productResponse.ok);
+            } catch (error) {
+                showResult('connection-results', { 
+                    error: '❌ Error: ' + error.message,
+                    timestamp: new Date().toLocaleString()
+                }, true);
+            }
+        }
+
+        async function testPHPConnection() {
+            try {
+                const response = await fetch(API_BASE + 'config.php');
+                showResult('connection-results', {
+                    php_status: '✅ PHP funcionando',
+                    status_code: response.status,
+                    timestamp: new Date().toLocaleString()
+                });
+            } catch (error) {
+                showResult('connection-results', { error: error.message }, true);
+            }
+        }
+
+        async function testDatabaseConnection() {
+            try {
+                const response = await fetch(API_BASE + 'products.php?action=list');
+                const data = await response.json();
+                
+                showResult('connection-results', {
+                    database_status: data.success ? '✅ Base de datos conectada' : '❌ Error en BD',
+                    productos_en_bd: data.count || 0,
+                    timestamp: new Date().toLocaleString()
+                }, !data.success);
+            } catch (error) {
+                showResult('connection-results', { error: error.message }, true);
+            }
+        }
+
+        // === PRUEBAS DE USUARIOS ===
+        async function testLogin() {
+            try {
+                const username = document.getElementById('login-username').value;
+                const password = document.getElementById('login-password').value;
+                
+                const response = await apiCall('users.php', {
+                    action: 'login',
+                    username: username,
+                    password: password
+                }, 'POST');
+                
+                const data = await response.json();
+                showResult('user-results', data, !data.success);
+            } catch (error) {
+                showResult('user-results', { error: error.message }, true);
+            }
+        }
+
+        async function testLogout() {
+            try {
+                const response = await apiCall('users.php', { action: 'logout' }, 'POST');
+                const data = await response.json();
+                showResult('user-results', data, !data.success);
+            } catch (error) {
+                showResult('user-results', { error: error.message }, true);
+            }
+        }
+
+        async function testCheckSession() {
+            try {
+                const response = await apiCall('users.php', { action: 'check_session' }, 'POST');
+                const data = await response.json();
+                showResult('user-results', data);
+            } catch (error) {
+                showResult('user-results', { error: error.message }, true);
+            }
+        }
+
+        async function testRegister() {
+            try {
+                const userData = {
+                    action: 'register',
+                    username: document.getElementById('reg-username').value,
+                    email: document.getElementById('reg-email').value,
+                    password: document.getElementById('reg-password').value,
+                    nombre_completo: document.getElementById('reg-nombre').value
+                };
+                
+                const response = await apiCall('users.php', userData, 'POST');
+                const data = await response.json();
+                showResult('user-results', data, !data.success);
+            } catch (error) {
+                showResult('user-results', { error: error.message }, true);
+            }
+        }
+
+        // === PRUEBAS DE PRODUCTOS ===
+        async function testGetAllProducts() {
+            try {
+                const response = await apiCall('products.php', { action: 'list' }, 'GET');
+                const data = await response.json();
+                showResult('product-results', data, !data.success);
+            } catch (error) {
+                showResult('product-results', { error: error.message }, true);
+            }
+        }
+
+        async function testGetFilters() {
+            try {
+                const response = await apiCall('products.php', { action: 'filters' }, 'GET');
+                const data = await response.json();
+                showResult('product-results', data, !data.success);
+            } catch (error) {
+                showResult('product-results', { error: error.message }, true);
+            }
+        }
+
+        async function testGetFeaturedProducts() {
+            try {
+                const response = await apiCall('products.php', { 
+                    action: 'featured',
+                    limit: '3'
+                }, 'GET');
+                const data = await response.json();
+                showResult('product-results', data, !data.success);
+            } catch (error) {
+                showResult('product-results', { error: error.message }, true);
+            }
+        }
+
+        async function testGetProductById() {
+            try {
+                const id = document.getElementById('product-id').value;
+                const response = await apiCall('products.php', { 
+                    action: 'get',
+                    id: id
+                }, 'GET');
+                const data = await response.json();
+                showResult('product-results', data, !data.success);
+            } catch (error) {
+                showResult('product-results', { error: error.message }, true);
+            }
+        }
+
+        async function testFilterProducts() {
+            try {
+                const filters = { action: 'list' };
+                
+                const marca = document.getElementById('filter-marca').value;
+                const tamano = document.getElementById('filter-tamano').value;
+                
+                if (marca) filters.marca = marca;
+                if (tamano) filters.tamano = tamano;
+                
+                const response = await apiCall('products.php', filters, 'GET');
+                const data = await response.json();
+                showResult('product-results', data, !data.success);
+            } catch (error) {
+                showResult('product-results', { error: error.message }, true);
+            }
+        }
+
+        // Probar todas las APIs
+        async function testAllAPIs() {
+            console.log('🧪 Iniciando pruebas completas...');
+            
+            await testConnection();
+            await new Promise(r => setTimeout(r, 500));
+            
+            await testGetAllProducts();
+            await new Promise(r => setTimeout(r, 500));
+            
+            await testGetFilters();
+            
+            alert('✅ Pruebas completadas. Revisa los resultados en cada sección.');
+        }
+
+        // Ejecutar prueba inicial
+        window.addEventListener('load', function() {
+            console.log('🧪 Panel de pruebas cargado');
+            testConnection();
+        });
+    </script>
+</body>
+</html>
